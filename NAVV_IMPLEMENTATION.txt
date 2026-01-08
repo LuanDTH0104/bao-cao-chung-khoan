@@ -1,0 +1,61 @@
+📊 NAVV (Net Aggressive Volume Value) - THÊM CHỈ SỐ MỚI
+============================================================================
+
+✅ ĐÃ THÊM THÀNH CÔNG
+
+Chỉ số NAVV được thêm vào báo cáo chứng khoán với các thay đổi sau:
+
+1️⃣  TÍNH TOÁN NAVV - stock_report.py
+   • Hàm mới: calculate_navv()
+   • Công thức: NAVV = (Mua chủ động - Bán Chủ Động) × Giá hiện tại
+   • Được gọi trong prepare_report_data()
+   • Kết quả: Giá trị khối lượng giao dịch ròng
+
+2️⃣  HIỂN THỊ NAVV - templates/dashboard.html
+   • Thêm cột "NAVV" vào bảng chi tiết (Column 3)
+   • Định dạng: Hiển thị dạng triệu (M)
+     ✓ 50000000 → "+50.00M" (màu xanh, mua > bán)
+     ✓ -30000000 → "-30.00M" (màu đỏ, bán > mua)
+   • Thêm thông tin hướng dẫn về NAVV trong mục "ℹ️ Hướng Dẫn"
+
+3️⃣  STYLE NAVV - static/css/style.css
+   • CSS class: .navv-header (tiêu đề cột)
+   • CSS class: .navv-value (giá trị)
+   • CSS class: .navv-value.positive (màu xanh khi NAVV > 0)
+   • CSS class: .navv-value.negative (màu đỏ khi NAVV < 0)
+
+📋 CẤU TRÚC DỮ LIỆU
+
+Dữ liệu trả về từ API /api/fetch-all-groups:
+
+{
+  "groups": {
+    "Nhóm 1": {
+      "data": [
+        {
+          "Mã": "HPG",
+          "PM": 1.25,
+          "PNAB": 12.5,
+          "NAVV": 50000000      ← THÊM MỚI
+        },
+        ...
+      ]
+    }
+  }
+}
+
+💡 HƯỚNG DẪN HIỂU NAVV
+
+• NAVV > 0: Giá trị mua chủ động vượt bán → Sức mua mạnh 💪
+• NAVV < 0: Giá trị bán chủ động vượt mua → Áp lực bán lớn 📊
+• NAVV = 0: Cân bằng giữa mua và bán
+
+🔍 KIỂM TRA
+
+Để kiểm tra NAVV được tính toán đúng:
+1. Truy cập http://localhost:5000
+2. Bấm "Refresh Dữ Liệu"
+3. Xem cột "NAVV" ở bên phải mỗi bảng chi tiết
+4. Giá trị sẽ hiển thị dạng: +12.34M hoặc -5.67M
+
+✨ ĐẬU HẠN HOÀN THÀNH: 28/12/2025

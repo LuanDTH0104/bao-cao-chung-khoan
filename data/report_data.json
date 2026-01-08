@@ -1,0 +1,30 @@
+{
+  "success": true,
+  "data": [
+    {
+      "Mã": "VHM",
+      "PM": -0.13,
+      "PNAB": -36.37
+    },
+    {
+      "Mã": "VIC",
+      "PM": -0.01,
+      "PNAB": -49.52
+    },
+    {
+      "Mã": "VRE",
+      "PM": 0.41,
+      "PNAB": -25.68
+    }
+  ],
+  "stats": {
+    "pm_mean": 0.08999999999999998,
+    "pm_max": 0.41,
+    "pm_min": -0.13,
+    "pnab_mean": -37.19,
+    "pnab_max": -25.68,
+    "pnab_min": -49.52,
+    "total_stocks": 3
+  },
+  "timestamp": "2025-12-28 12:39:01"
+}

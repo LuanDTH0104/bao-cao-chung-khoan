@@ -1,0 +1,215 @@
+"""
+TÓMLƯỢC - Hướng dẫn bắt đầu nhanh cho Stock Report Generator
+"""
+
+print("""
+╔════════════════════════════════════════════════════════════════════╗
+║                                                                    ║
+║          📊 STOCK REPORT GENERATOR - BÁO CÁO CHỨNG KHOÁN           ║
+║                                                                    ║
+╚════════════════════════════════════════════════════════════════════╝
+
+✅ CẤU TRÚC DỰ ÁN HOÀN CHỈNH
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+📁 stock_report/
+   ├── 🔧 stock_report.py      ← File chính (Lớp StockReportGenerator)
+   ├── 🎯 run_report.py         ← Script tương tác
+   ├── ⚙️  config.py             ← Cấu hình nâng cao
+   ├── 📚 examples.py           ← Các ví dụ sử dụng
+   ├── 📖 QUICKSTART.py         ← Hướng dẫn nhanh
+   ├── 📋 README.md             ← Tài liệu chi tiết
+   ├── 📄 requirements.txt      ← Danh sách thư viện
+   └── 📊 stock_report.html     ← Báo cáo (được tạo)
+
+
+🚀 CÁCH CHẠY NHANH
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+1️⃣ CHẠY VỚI DANH SÁCH MẶC ĐỊNH
+   $ python stock_report.py
+   → Tạo báo cáo cho: HPG, VCB, FPT, VNM, TCB
+
+2️⃣ CHẠY SCRIPT TƯƠNG TÁC
+   $ python run_report.py
+   → Nhập danh sách mã tùy chỉnh
+
+3️⃣ CHẠY CÁC VÍ DỤ
+   $ python examples.py
+   → Xem 6 ví dụ sử dụng nâng cao
+
+4️⃣ CHẠY TRONG PYTHON
+   $ python
+   >>> from stock_report import StockReportGenerator
+   >>> gen = StockReportGenerator()
+   >>> gen.fetch_stock_data(['HPG', 'VCB'])
+   >>> gen.generate_html_report()
+
+
+📊 CÁC METRICS CHÍNH
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+🟠 PM (Percentage Change) - Cột màu CAM
+   Công thức: ((Giá đóng - Giá mở) / Giá mở) × 100%
+   Ý nghĩa: Phần trăm thay đổi giá trong ngày
+   Ví dụ: +5% = Giá tăng 5%, -3% = Giá giảm 3%
+
+🟣 PNAB (Percentage Net Aggressive Volume) - Cột màu TÍM
+   Công thức: ((Mua chủ động - Bán chủ động) / (Mua + Bán)) × 100%
+   Ý nghĩa: Tỷ lệ khối lượng mua/bán
+   Ví dụ: +20% = Sức mua mạnh, -15% = Sức bán mạnh
+
+
+📋 DANH SÁCH MÃ PHỔ BIẾN
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+NGÂN HÀNG:        VCB, TCB, BID, MBB, STB
+CÔNG NGHỆ:       FPT, MWG, MSN, CTD
+NĂNG LƯỢNG:      GAS, REE, PLX, BSR
+BẤT ĐỘNG SẢN:    VHM, PDR, VRE
+TIÊU DÙNG:       VNM, SAB, PNJ, PPC
+
+
+🎨 GIAO DIỆN BÁO CÁO HTML
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+✨ Header đẹp mắt với gradient
+📊 Bảng dữ liệu chuyên nghiệp
+🟠 Cột PM (Percentage Change) - Màu cam
+🟣 Cột PNAB (Percentage Net Aggressive Volume) - Màu tím
+📈 Thống kê tóm tắt (Trung bình, Tối đa, etc.)
+🎯 Chú thích rõ ràng
+📱 Responsive (mobile-friendly)
+
+
+💡 VÍ DỤ SỬ DỤNG
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+# VÍ DỤ 1: Báo cáo cơ bản
+from stock_report import StockReportGenerator
+
+gen = StockReportGenerator()
+gen.fetch_stock_data(['HPG', 'VCB', 'FPT'])
+gen.generate_html_report('report.html')
+
+
+# VÍ DỤ 2: Tạo nhiều báo cáo
+stocks_groups = {
+    'banks': ['VCB', 'TCB', 'BID'],
+    'tech': ['FPT', 'MWG'],
+}
+
+for name, codes in stocks_groups.items():
+    gen = StockReportGenerator()
+    gen.fetch_stock_data(codes)
+    gen.generate_html_report(f'report_{name}.html')
+
+
+# VÍ DỤ 3: Phân tích thống kê
+gen = StockReportGenerator()
+gen.fetch_stock_data(['HPG', 'VCB', 'FPT', 'VNM', 'TCB'])
+report = gen.prepare_report_data()
+
+print(f"PM Trung bình: {report['PM'].mean():.2f}%")
+print(f"PNAB Trung bình: {report['PNAB'].mean():.2f}%")
+
+gen.generate_html_report()
+
+
+🔧 API CHÍNH
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+gen = StockReportGenerator()
+
+gen.fetch_stock_data(stock_codes)          # Lấy dữ liệu
+gen.calculate_pm()                         # Tính PM
+gen.calculate_pnab()                       # Tính PNAB
+gen.prepare_report_data()                  # Chuẩn bị dữ liệu
+gen.generate_html_report(output_file)      # Tạo báo cáo HTML
+
+
+📁 TẬP TIN TRONG DỰ ÁN
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+stock_report.py        → Lớp chính, 200+ dòng, đầy đủ công thức
+run_report.py          → Script tương tác cho người dùng cuối
+config.py              → Cấu hình màu sắc, danh sách mã, công thức
+examples.py            → 6 ví dụ sử dụng khác nhau
+QUICKSTART.py          → Hướng dẫn nhanh bằng Python
+README.md              → Tài liệu hoàn chỉnh (5000+ từ)
+requirements.txt       → pandas, numpy, vnstock
+stock_report.html      → Báo cáo HTML (được tạo)
+
+
+⚡ BẮTĐẦU NGAY
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Bước 1: Mở Terminal/PowerShell
+   $ cd d:\\Chứng\\ khoán\\stock_report
+
+Bước 2: Chạy ứng dụng
+   $ python stock_report.py
+
+Bước 3: Xem báo cáo
+   → Mở file stock_report.html trong trình duyệt
+
+
+✨ TÍNH NĂNG NỔI BẬT
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+✅ Lấy dữ liệu từ vnstock API
+✅ Tính toán PM & PNAB theo công thức chính xác
+✅ Tạo báo cáo HTML đẹp mắt
+✅ Hỗ trợ tiếng Việt hoàn toàn
+✅ Giao diện responsive
+✅ Màu sắc chuyên nghiệp (Cam & Tím)
+✅ Thống kê tóm tắt
+✅ Dễ dàng tùy chỉnh
+✅ Hỗ trợ multiple mã chứng khoán
+✅ Fallback dữ liệu mô phỏng nếu API gặp lỗi
+
+
+❓ CÂUHỎI THƯỜNG GẶP
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Q: Tôi chạy stock_report.py nhưng báo lỗi?
+A: Cài đặt thư viện: pip install -r requirements.txt
+
+Q: Làm sao đổi màu sắc?
+A: Mở config.py và sửa REPORT_CONFIG['colors']
+
+Q: Có thể thêm mã chứng khoán khác không?
+A: Có, chỉnh sửa stock_codes trong main()
+
+Q: Báo cáo HTML có thể lưu ở đâu khác?
+A: Có, truyền đường dẫn vào: gen.generate_html_report('/path/to/file.html')
+
+Q: Tôi muốn chỉ xem PM hoặc PNAB?
+A: Sửa hàm prepare_report_data() để chỉ chọn cột cần thiết
+
+
+🎓 HIỂU RÕ HƠN
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+1. Đọc README.md để hiểu chi tiết
+2. Chạy examples.py để xem 6 ví dụ
+3. Mở config.py để tùy chỉnh cấu hình
+4. Xem QUICKSTART.py để biết thêm
+
+
+📞 HỖ TRỢ
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+vnstock:      https://github.com/thinh-vu/vnstock
+Pandas:       https://pandas.pydata.org/docs/
+NumPy:        https://numpy.org/doc/
+
+
+╔════════════════════════════════════════════════════════════════════╗
+║                                                                    ║
+║                  ✅ CHÚC BẠN SỬ DỤNG VUI VẼ! 😊                   ║
+║                                                                    ║
+║                      Happy Coding & Investing! 📈                 ║
+║                                                                    ║
+╚════════════════════════════════════════════════════════════════════╝
+""")

@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Stock Report Dashboard{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.js"></script>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="navbar-container">
+            <div class="navbar-brand">
+                <h1 class="logo">📊 Stock Report Dashboard</h1>
+            </div>
+            <ul class="navbar-menu">
+                <li><a href="/" class="nav-link {% block nav_dashboard %}{% endblock %}">Dashboard</a></li>
+                <li><a href="/groups" class="nav-link {% block nav_groups %}{% endblock %}">Quản lý Nhóm</a></li>
+                <li><a href="#" class="nav-link about">Hướng dẫn</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <main class="main-content">
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="footer">
+        <p>&copy; 2025 Stock Report Dashboard | Hỗ trợ tiếng Việt | Nguồn: vnstock API</p>
+    </footer>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

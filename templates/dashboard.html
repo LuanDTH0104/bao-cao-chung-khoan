@@ -1,0 +1,281 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Stock Report{% endblock %}
+
+{% block nav_dashboard %}active{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="dashboard-header">
+        <div class="header-content">
+            <h2>📈 Báo Cáo Chứng Khoán - Tất Cả Nhóm</h2>
+            <p class="subtitle">Hiển thị dữ liệu real-time từ tất cả nhóm cổ phiếu đã khai báo</p>
+        </div>
+        <div class="header-actions">
+            <button id="refreshBtn" class="btn btn-refresh">
+                <span class="icon">🔄</span>
+                <span class="text">Refresh Dữ Liệu</span>
+            </button>
+            <span id="lastUpdate" class="last-update"></span>
+        </div>
+    </div>
+
+    <!-- Loading Bar -->
+    <div id="loadingBar" class="loading-bar hidden">
+        <div class="spinner"></div>
+        <span>Đang cập nhật dữ liệu tất cả nhóm...</span>
+    </div>
+
+    <div id="groupsReportsContainer" class="groups-reports-container">
+        <!-- Reports sẽ được render bằng JavaScript -->
+        <div class="empty-state">
+            <p>🔄 Đang tải dữ liệu...</p>
+        </div>
+    </div>
+
+    <!-- Info Section -->
+    <div class="info-section">
+        <h3>ℹ️ Hướng Dẫn</h3>
+        <div class="info-grid">
+            <div class="info-card">
+                <h4>🟠 PM (Percentage Change)</h4>
+                <p><strong>Công thức:</strong> ((Giá đóng - Giá mở) / Giá mở) × 100%</p>
+                <p><strong>Ý nghĩa:</strong> Phần trăm thay đổi giá trong ngày</p>
+                <ul>
+                    <li>PM > 0: Giá tăng 📈</li>
+                    <li>PM < 0: Giá giảm 📉</li>
+                </ul>
+            </div>
+            <div class="info-card">
+                <h4>🟣 PNAB (Percentage Net Aggressive Volume)</h4>
+                <p><strong>Công thức:</strong> ((Mua - Bán) / (Mua + Bán)) × 100%</p>
+                <p><strong>Ý nghĩa:</strong> Khối lượng giao dịch ròng</p>
+                <ul>
+                    <li>PNAB > 0: Sức mua vượt bán 💪</li>
+                    <li>PNAB < 0: Sức bán vượt mua 📉</li>
+                </ul>
+            </div>
+            <div class="info-card">
+                <h4>🟢 NAVV (Net Aggressive Volume Value)</h4>
+                <p><strong>Công thức:</strong> (Mua chủ động - Bán Chủ Động) × Giá hiện tại</p>
+                <p><strong>Ý nghĩa:</strong> Giá trị khối lượng giao dịch ròng</p>
+                <ul>
+                    <li>NAVV > 0: Giá trị mua vượt bán 💰</li>
+                    <li>NAVV < 0: Giá trị bán vượt mua 📊</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Khởi tạo
+    refreshAllGroups();
+
+    // Event listeners
+    document.getElementById('refreshBtn').addEventListener('click', refreshAllGroups);
+});
+
+// Refresh tất cả nhóm
+function refreshAllGroups() {
+    const loadingBar = document.getElementById('loadingBar');
+    const refreshBtn = document.getElementById('refreshBtn');
+    const container = document.getElementById('groupsReportsContainer');
+    
+    loadingBar.classList.remove('hidden');
+    refreshBtn.disabled = true;
+
+    fetch('/api/fetch-all-groups', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({})
+    })
+    .then(r => r.json())
+    .then(data => {
+        loadingBar.classList.add('hidden');
+        refreshBtn.disabled = false;
+
+        if (data.success) {
+            displayAllGroups(data.groups);
+            document.getElementById('lastUpdate').textContent = `Cập nhật: ${data.timestamp}`;
+        } else {
+            container.innerHTML = `<div class="error-message">❌ ${data.message}</div>`;
+        }
+    })
+    .catch(err => {
+        loadingBar.classList.add('hidden');
+        refreshBtn.disabled = false;
+        container.innerHTML = `<div class="error-message">❌ Lỗi kết nối: ${err}</div>`;
+    });
+}
+
+// Hiển thị tất cả nhóm
+function displayAllGroups(groups) {
+    const container = document.getElementById('groupsReportsContainer');
+    const groupsArray = Object.entries(groups).filter(([_, data]) => data.success);
+
+    if (groupsArray.length === 0) {
+        container.innerHTML = '<div class="empty-state"><p>❌ Không có dữ liệu nào</p></div>';
+        return;
+    }
+
+    container.innerHTML = groupsArray.map(([groupName, data]) => {
+        // Prepare chart data
+        const chartLabels = data.data.map(r => r['Mã']);
+        const pmData = data.data.map(r => parseFloat(r['PM']));
+        const pnabData = data.data.map(r => parseFloat(r['PNAB']));
+        const chartId = `chart-${groupName.replace(/\s+/g, '-')}`;
+
+        return `
+            <div class="group-report-row">
+                <!-- Column 1: Group Name -->
+                <div class="group-name-column">
+                    <div class="group-name-box">
+                        <h3>${groupName}</h3>
+                        <div class="group-summary">
+                            <div class="summary-item">
+                                <span class="label">Tổng mã</span>
+                                <span class="value">${data.stats.total_stocks}</span>
+                            </div>
+                            <div class="summary-item">
+                                <span class="label">PM Trung bình</span>
+                                <span class="value ${data.stats.pm_mean >= 0 ? 'positive' : 'negative'}">${data.stats.pm_mean > 0 ? '+' : ''}${data.stats.pm_mean.toFixed(2)}%</span>
+                            </div>
+                            <div class="summary-item">
+                                <span class="label">PNAB Trung bình</span>
+                                <span class="value ${data.stats.pnab_mean >= 0 ? 'positive' : 'negative'}">${data.stats.pnab_mean > 0 ? '+' : ''}${data.stats.pnab_mean.toFixed(2)}%</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Column 2: Chart -->
+                <div class="group-chart-column">
+                    <div class="chart-container-group">
+                        <h4>Biểu đồ PM & PNAB</h4>
+                        <canvas id="${chartId}" class="group-chart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Column 3: Details Table -->
+                <div class="group-details-column">
+                    <div class="table-wrapper-group">
+                        <table class="data-table-group">
+                            <thead>
+                                <tr>
+                                    <th>Mã</th>
+                                    <th class="pm-header">PM (%)</th>
+                                    <th class="pnab-header">PNAB (%)</th>
+                                    <th class="navv-header">NAVV</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${data.data.map(r => `
+                                    <tr>
+                                        <td class="stock-code">${r['Mã']}</td>
+                                        <td class="pm-value ${r['PM'] >= 0 ? 'positive' : 'negative'}">
+                                            ${r['PM'] > 0 ? '+' : ''}${r['PM'].toFixed(2)}%
+                                        </td>
+                                        <td class="pnab-value ${r['PNAB'] >= 0 ? 'positive' : 'negative'}">
+                                            ${r['PNAB'] > 0 ? '+' : ''}${r['PNAB'].toFixed(2)}%
+                                        </td>
+                                        <td class="navv-value ${r['NAVV'] >= 0 ? 'positive' : 'negative'}">
+                                            ${r['NAVV'] > 0 ? '+' : ''}${(r['NAVV'] / 1000000).toFixed(2)}M
+                                        </td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        `;
+    }).join('');
+
+    // Initialize charts after rendering
+    setTimeout(() => {
+        groupsArray.forEach(([groupName, data]) => {
+            const chartId = `chart-${groupName.replace(/\s+/g, '-')}`;
+            const chartCanvas = document.getElementById(chartId);
+            if (chartCanvas) {
+                initializeGroupChart(chartCanvas, data);
+            }
+        });
+    }, 100);
+}
+
+// Initialize chart for each group
+function initializeGroupChart(canvas, data) {
+    const chartLabels = data.data.map(r => r['Mã']);
+    const pmData = data.data.map(r => parseFloat(r['PM']));
+    const pnabData = data.data.map(r => parseFloat(r['PNAB']));
+
+    new Chart(canvas, {
+        type: 'bar',
+        data: {
+            labels: chartLabels,
+            datasets: [
+                {
+                    label: 'PM (%)',
+                    data: pmData,
+                    backgroundColor: 'rgba(39, 174, 96, 0.7)',
+                    borderColor: '#27AE60',
+                    borderWidth: 1,
+                    yAxisID: 'y'
+                },
+                {
+                    label: 'PNAB (%)',
+                    data: pnabData,
+                    backgroundColor: 'rgba(231, 76, 60, 0.7)',
+                    borderColor: '#E74C3C',
+                    borderWidth: 1,
+                    yAxisID: 'y1'
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: true,
+            interaction: {
+                mode: 'index',
+                intersect: false
+            },
+            plugins: {
+                legend: {
+                    labels: {
+                        color: '#FFFFFF',
+                        font: { size: 11 }
+                    }
+                }
+            },
+            scales: {
+                y: {
+                    type: 'linear',
+                    display: true,
+                    position: 'left',
+                    ticks: { color: '#BDC3C7' },
+                    grid: { color: 'rgba(189, 195, 199, 0.1)' }
+                },
+                y1: {
+                    type: 'linear',
+                    display: true,
+                    position: 'right',
+                    ticks: { color: '#BDC3C7' },
+                    grid: { drawOnChartArea: false },
+                    title: { display: false }
+                },
+                x: {
+                    ticks: { color: '#BDC3C7', font: { size: 10 } },
+                    grid: { color: 'rgba(189, 195, 199, 0.1)' }
+                }
+            }
+        }
+    });
+}
+</script>
+{% endblock %}
+

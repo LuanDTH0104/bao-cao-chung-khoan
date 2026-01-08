@@ -1,0 +1,285 @@
+📊 STOCK REPORT DASHBOARD - FLASK WEB APPLICATION
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+✅ ĐÃ CHUYỂN THÀNH CÔNG TỪ XUẤT FILE HTML → DASHBOARD WEB FLASK
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+🎯 NHỮNG THAY ĐỔI CHÍNH
+
+✨ Trước đây (Old):
+   - Xuất file HTML tĩnh
+   - Cần chạy script rồi mở file HTML
+   - Không thể cập nhật dữ liệu real-time
+   - Giao diện tĩnh, không tương tác
+
+✨ Bây giờ (New - Flask Dashboard):
+   ✓ Web Dashboard động thực thời
+   ✓ Button "Lấy Dữ Liệu" để fetch ngay
+   ✓ Chọn nhóm cổ phiếu từ dropdown
+   ✓ Thêm nhóm, thêm cổ phiếu trực tiếp
+   ✓ Bảng dữ liệu tự cập nhật
+   ✓ Biểu đồ thống kê động
+   ✓ Giao diện responsive (mobile-friendly)
+   ✓ API JSON cho mọi chức năng
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+🚀 CÁCH CHẠY NGAY
+
+Windows:
+  1. Double-click: run_flask.bat
+  2. Hoặc: python app.py
+
+macOS/Linux:
+  1. chmod +x run_flask.sh
+  2. ./run_flask.sh
+  3. Hoặc: python app.py
+
+Truy cập:
+  📱 Dashboard: http://localhost:5000
+  ⚙️  Quản lý nhóm: http://localhost:5000/groups
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+📁 CÁC FILE ĐƯỢC THÊM/SỬA
+
+App chính:
+  ✅ app.py                    - Flask application (500+ dòng)
+     • 15+ routes/endpoints
+     • Lấy dữ liệu từ vnstock
+     • Quản lý nhóm JSON
+     • API endpoints
+
+Templates (HTML):
+  ✅ templates/base.html       - Base template chung
+  ✅ templates/dashboard.html  - Trang Dashboard chính (400+ dòng)
+  ✅ templates/groups.html     - Quản lý nhóm (300+ dòng)
+
+Static (CSS/JS):
+  ✅ static/css/style.css      - Styling (800+ dòng)
+     • Gradient, animations
+     • Responsive grid
+     • Dark/light compatible
+  ✅ static/js/main.js         - JavaScript chính
+
+Config:
+  ✅ requirements.txt          - Cập nhật (thêm Flask, Werkzeug)
+  ✅ run_flask.bat            - Script chạy Windows
+  ✅ run_flask.sh             - Script chạy Linux/Mac
+
+Documentation:
+  ✅ FLASK_README.md          - Hướng dẫn Flask (600+ dòng)
+  ✅ FLASK_QUICK_START.txt    - Tệp này
+
+Data folder (Tự tạo):
+  📁 data/
+     ├── stock_groups.json     - Lưu nhóm cổ phiếu
+     └── report_data.json      - Lưu dữ liệu báo cáo
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+🎯 TÍNH NĂNG DASHBOARD
+
+📊 Dashboard Chính (/)
+
+  1. Control Panel:
+     • Chọn Nhóm từ dropdown
+     • Hoặc nhập mã riêng (VCB,HPG,FPT)
+     • Button "Lấy Dữ Liệu" 🔄
+
+  2. Report Section:
+     • Bảng dữ liệu: Mã, PM (%), PNAB (%)
+     • 4 thẻ thống kê: PM/PNAB Trung bình, Tối đa, Tổng mã
+     • 2 biểu đồ: Bar chart PM & PNAB
+
+  3. Info Section:
+     • Hướng dẫn về PM & PNAB
+     • Công thức tính toán
+     • Ý nghĩa của giá trị
+
+⚙️ Quản Lý Nhóm (/groups)
+
+  1. Tạo Nhóm Mới:
+     • Nhập tên nhóm (ví dụ: "Ngân hàng")
+     • Click "Tạo Nhóm"
+
+  2. Thêm Cổ Phiếu:
+     • Nhập mã vào textbox (ví dụ: FPT)
+     • Click "Thêm"
+
+  3. Xóa Cổ Phiếu:
+     • Click nút ✕ bên cạnh mã
+
+  4. Xóa Nhóm:
+     • Click nút 🗑️ "Xóa nhóm"
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+📊 NHÓM MẶC ĐỊNH
+
+Khi chạy lần đầu, các nhóm mặc định được tạo:
+
+🏦 Ngân hàng: VCB, TCB, BID, MBB, STB
+💻 Công nghệ: FPT, MWG, MSN, CTD
+⚡ Năng lượng: GAS, REE, PLX, BSR
+🏠 Bất động sản: VHM, PDR, VRE
+🍔 Tiêu dùng: VNM, SAB, PNJ, PPC
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+🔌 API ENDPOINTS
+
+GET /api/groups
+  → Lấy danh sách nhóm
+
+POST /api/groups
+  → Tạo nhóm mới
+  { "name": "Tên nhóm" }
+
+DELETE /api/groups/<name>
+  → Xóa nhóm
+
+POST /api/groups/<name>/stocks
+  → Thêm cổ phiếu vào nhóm
+  { "stock": "HPG" }
+
+DELETE /api/groups/<name>/stocks/<stock>
+  → Xóa cổ phiếu khỏi nhóm
+
+POST /api/fetch-data
+  → Lấy dữ liệu chứng khoán
+  { "stocks": ["HPG", "VCB", "FPT"] }
+
+GET /api/report
+  → Lấy dữ liệu báo cáo hiện tại
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+💡 VÍ DỤ WORKFLOW
+
+Scenario 1: Xem báo cáo nhóm Ngân hàng
+
+  1. Mở http://localhost:5000
+  2. Dropdown "Chọn Nhóm" → Chọn "Ngân hàng"
+  3. Click "Lấy Dữ Liệu" 🔄
+  4. Chờ loading bar
+  5. Xem bảng, thống kê, biểu đồ
+
+Scenario 2: Tạo nhóm mới
+
+  1. Mở http://localhost:5000/groups
+  2. Nhập "Logistics" vào textbox "Tên nhóm"
+  3. Click "Tạo Nhóm"
+  4. Nhập "VLC", click "Thêm"
+  5. Nhập "PLX", click "Thêm"
+  6. Quay lại Dashboard, chọn nhóm "Logistics"
+
+Scenario 3: Lấy dữ liệu tùy chỉnh
+
+  1. Mở http://localhost:5000
+  2. Textbox "Hoặc nhập mã riêng"
+  3. Nhập: "MWG,REE,BID,GAS"
+  4. Click "Lấy Dữ Liệu" 🔄
+  5. Xem kết quả
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+🎨 GIAO DIỆN & TÍNH NĂNG
+
+✨ Design:
+  • Gradient header & buttons
+  • Smooth animations
+  • Responsive grid layout
+  • Mobile-friendly
+
+🎨 Màu sắc:
+  🟠 Cam - PM (Percentage Change)
+  🟣 Tím - PNAB (Percentage Net Aggressive Volume)
+  🟢 Xanh - Giá trị dương
+  🔴 Đỏ - Giá trị âm
+
+📱 Responsive:
+  • Desktop (1200px+)
+  • Tablet (1024px)
+  • Mobile (480px+)
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+🔧 TÙY CHỈNH
+
+Thay port:
+  app.py → app.run(port=5001)
+
+Debug mode:
+  app.run(debug=True)   # Development
+  app.run(debug=False)  # Production
+
+Thêm nhóm mặc định:
+  app.py → DEFAULT_GROUPS
+
+Thay đổi CSS:
+  static/css/style.css
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+🐛 TROUBLESHOOTING
+
+❌ Port already in use
+   → Thay port trong app.py (port=5001)
+
+❌ "No module named 'flask'"
+   → pip install Flask
+
+❌ Không lấy được dữ liệu
+   → Kiểm tra kết nối internet
+   → Kiểm tra mã cổ phiếu
+   → Chạy lại sau vài giây
+
+❌ 404 Not Found
+   → Kiểm tra URL (http://localhost:5000)
+   → Restart server
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+📚 CÔNG THỨC TÍNH TOÁN
+
+🟠 PM (Percentage Change):
+   PM = ((Giá đóng - Giá mở) / Giá mở) × 100%
+   Ý nghĩa: Thay đổi % giá trong ngày
+   PM > 0: Tăng, PM < 0: Giảm
+
+🟣 PNAB (Percentage Net Aggressive Volume):
+   PNAB = ((Mua - Bán) / (Mua + Bán)) × 100%
+   Ý nghĩa: Khối lượng giao dịch ròng
+   PNAB > 0: Sức mua, PNAB < 0: Sức bán
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+📖 TỆPS HỮU ÍCH
+
+FLASK_README.md          → Hướng dẫn chi tiết (600+ dòng)
+FLASK_QUICK_START.txt    → Tệp này
+app.py                   → Code chính (tham khảo)
+templates/dashboard.html → Giao diện chính
+static/css/style.css     → Styling
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+🎉 CHÚC MỪNG!
+
+Bạn đã có một Dashboard web chuyên nghiệp hoàn chỉnh!
+
+Bước tiếp theo:
+  1. Chạy: python app.py
+  2. Mở: http://localhost:5000
+  3. Thử các tính năng
+  4. Tùy chỉnh theo nhu cầu
+
+═══════════════════════════════════════════════════════════════
+
+Tạo bởi: AI Assistant
+Ngày: 28/12/2025
+Phiên bản: 2.0.0 (Dashboard Web)
+
+═══════════════════════════════════════════════════════════════

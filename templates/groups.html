@@ -1,0 +1,180 @@
+{% extends "base.html" %}
+
+{% block title %}Quản lý Nhóm - Stock Report{% endblock %}
+
+{% block nav_groups %}active{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="page-header">
+        <h2>⚙️ Quản Lý Nhóm Cổ Phiếu</h2>
+        <p class="subtitle">Tạo, chỉnh sửa và quản lý các nhóm cổ phiếu</p>
+    </div>
+
+    <!-- Create Group Section -->
+    <div class="card create-group-card">
+        <h3>➕ Tạo Nhóm Mới</h3>
+        <div class="form-group">
+            <input type="text" id="newGroupName" placeholder="Nhập tên nhóm (ví dụ: Ngân hàng)" class="input-text">
+            <button onclick="createGroup()" class="btn btn-primary">Tạo Nhóm</button>
+        </div>
+    </div>
+
+    <!-- Groups List -->
+    <div id="groupsContainer" class="groups-container">
+        <!-- Groups sẽ được render bằng JavaScript -->
+    </div>
+
+    <!-- Message Area -->
+    <div id="messageArea" class="message-area hidden"></div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    loadGroups();
+});
+
+// Load và hiển thị tất cả nhóm
+function loadGroups() {
+    fetch('/api/groups')
+        .then(r => r.json())
+        .then(data => {
+            const container = document.getElementById('groupsContainer');
+            const groups = data.groups;
+            
+            if (Object.keys(groups).length === 0) {
+                container.innerHTML = '<p class="empty-message">Chưa có nhóm nào. Tạo nhóm đầu tiên!</p>';
+                return;
+            }
+
+            container.innerHTML = Object.entries(groups).map(([groupName, stocks]) => `
+                <div class="group-card">
+                    <div class="group-header">
+                        <h3>${groupName}</h3>
+                        <div class="group-actions">
+                            <span class="badge">${stocks.length} mã</span>
+                            <button onclick="deleteGroup('${groupName}')" class="btn btn-danger btn-sm">🗑️ Xóa</button>
+                        </div>
+                    </div>
+                    
+                    <div class="stocks-list">
+                        ${stocks.length === 0 ? '<p class="empty">Chưa có mã nào trong nhóm</p>' : stocks.map(stock => `
+                            <div class="stock-item">
+                                <span class="stock-code">${stock}</span>
+                                <button onclick="removeStock('${groupName}', '${stock}')" class="btn-remove">✕</button>
+                            </div>
+                        `).join('')}
+                    </div>
+
+                    <div class="add-stock-form">
+                        <input type="text" 
+                               class="input-text" 
+                               placeholder="Nhập mã cổ phiếu" 
+                               id="stock_${groupName}"
+                               onkeypress="if(event.key==='Enter') addStock('${groupName}', this.value)">
+                        <button onclick="addStock('${groupName}', document.getElementById('stock_${groupName}').value)" 
+                                class="btn btn-success btn-sm">
+                            ➕ Thêm
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        });
+}
+
+// Tạo nhóm mới
+function createGroup() {
+    const name = document.getElementById('newGroupName').value.trim();
+    if (!name) {
+        showMessage('Vui lòng nhập tên nhóm', 'error');
+        return;
+    }
+
+    fetch('/api/groups', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({name: name})
+    })
+    .then(r => r.json())
+    .then(data => {
+        if (data.success) {
+            showMessage(`✓ ${data.message}`, 'success');
+            document.getElementById('newGroupName').value = '';
+            loadGroups();
+        } else {
+            showMessage(`✗ ${data.message}`, 'error');
+        }
+    });
+}
+
+// Xóa nhóm
+function deleteGroup(groupName) {
+    if (!confirm(`Bạn chắc chắn muốn xóa nhóm "${groupName}"?`)) return;
+
+    fetch(`/api/groups/${groupName}`, {method: 'DELETE'})
+        .then(r => r.json())
+        .then(data => {
+            if (data.success) {
+                showMessage(`✓ ${data.message}`, 'success');
+                loadGroups();
+            } else {
+                showMessage(`✗ ${data.message}`, 'error');
+            }
+        });
+}
+
+// Thêm cổ phiếu vào nhóm
+function addStock(groupName, stock) {
+    stock = stock.trim().toUpperCase();
+    if (!stock) {
+        showMessage('Vui lòng nhập mã cổ phiếu', 'error');
+        return;
+    }
+
+    fetch(`/api/groups/${groupName}/stocks`, {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({stock: stock})
+    })
+    .then(r => r.json())
+    .then(data => {
+        if (data.success) {
+            showMessage(`✓ ${data.message}`, 'success');
+            document.getElementById(`stock_${groupName}`).value = '';
+            loadGroups();
+        } else {
+            showMessage(`✗ ${data.message}`, 'error');
+        }
+    });
+}
+
+// Xóa cổ phiếu khỏi nhóm
+function removeStock(groupName, stock) {
+    fetch(`/api/groups/${groupName}/stocks/${stock}`, {method: 'DELETE'})
+        .then(r => r.json())
+        .then(data => {
+            if (data.success) {
+                showMessage(`✓ Xóa "${stock}" thành công`, 'success');
+                loadGroups();
+            } else {
+                showMessage(`✗ ${data.message}`, 'error');
+            }
+        });
+}
+
+// Hiển thị thông báo
+function showMessage(text, type) {
+    const area = document.getElementById('messageArea');
+    area.textContent = text;
+    area.className = `message-area ${type} `;
+    area.classList.remove('hidden');
+    
+    setTimeout(() => {
+        area.classList.add('hidden');
+    }, 3000);
+}
+</script>
+{% endblock %}

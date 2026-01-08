@@ -1,0 +1,37 @@
+{
+  "Ngân hàng": [
+    "VCB",
+    "TCB",
+    "BID",
+    "MBB",
+    "STB"
+  ],
+  "Công nghệ": [
+    "FPT",
+    "MWG",
+    "MSN",
+    "CTD"
+  ],
+  "Năng lượng": [
+    "GAS",
+    "REE",
+    "PLX",
+    "BSR"
+  ],
+  "Bất động sản": [
+    "VHM",
+    "PDR",
+    "VRE"
+  ],
+  "Tiêu dùng": [
+    "VNM",
+    "SAB",
+    "PNJ",
+    "PPC"
+  ],
+  "BĐS Nhóm Vin": [
+    "VHM",
+    "VIC",
+    "VRE"
+  ]
+}
